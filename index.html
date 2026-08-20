@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Priority Head-to-Head</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 14px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      padding-bottom: 90px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      text-align: center;
+      padding: 24px 0 12px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 16px;
+      margin: 16px 0 20px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      box-shadow: var(--shadow);
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .btn-primary:hover, .btn-primary:active { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px;
+    }
+
+    /* Task input */
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--surface2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      resize: vertical;
+      min-height: 44px;
+    }
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .task-list {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--surface2);
+    }
+    .task-item:last-child { border-bottom: none; }
+
+    .task-item span {
+      flex: 1;
+      font-size: 0.95rem;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      padding: 6px;
+      cursor: pointer;
+      width: auto;
+    }
+    .delete-btn:hover { color: var(--danger); }
+
+    /* Head to head */
+    .vs-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .vs-btn {
+      min-height: 72px;
+      font-size: 1.05rem;
+      text-align: center;
+      line-height: 1.3;
+      padding: 16px;
+      background: var(--surface2);
+      color: var(--text);
+      border: 2px solid transparent;
+    }
+    .vs-btn:active, .vs-btn:hover {
+      border-color: var(--accent);
+      background: #1e3a5f;
+    }
+
+    .vs-label {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin: 8px 0 4px;
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--surface2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 12px 0 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Ranking */
+    .rank-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--surface2);
+    }
+    .rank-item:last-child { border-bottom: none; }
+
+    .rank-medal {
+      font-size: 1.4rem;
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .rank-info { flex: 1; }
+    .rank-task { font-weight: 600; font-size: 1rem; }
+    .rank-wins { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Progress log */
+    .status-select {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .status-chip {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--surface2);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .status-chip.active-todo { background: #334155; color: #e2e8f0; border-color: #64748b; }
+    .status-chip.active-in_progress { background: #422006; color: #fbbf24; border-color: #f59e0b; }
+    .status-chip.active-done { background: #052e16; color: #4ade80; border-color: #22c55e; }
+
+    .empty {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 32px 16px;
+      font-size: 0.95rem;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .focus-rec {
+      background: #0c4a6e;
+      border: 1px solid #0284c7;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 16px;
+      font-size: 0.9rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--success);
+      color: #052e16;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: all 0.25s;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--surface2);
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚔️ Priority Head-to-Head</h1>
+      <p>List → Fight → Focus</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="tasks">Tasks</button>
+      <button class="tab" data-tab="rank">Rank</button>
+      <button class="tab" data-tab="focus">Focus</button>
+      <button class="tab" data-tab="progress">Progress</button>
+    </div>
+
+    <!-- TASKS PANEL -->
+    <div id="panel-tasks" class="panel active">
+      <div class="card">
+        <h2>Add Tasks</h2>
+        <textarea id="bulkInput" rows="4" placeholder="Paste or type tasks, one per line&#10;&#10;Finish client pitch deck&#10;Call BP contact&#10;Review Covered app PR"></textarea>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="addTasks()">Add Tasks</button>
+        <p class="hint">You can paste a whole list from your bullet journal. Duplicates are ignored.</p>
+      </div>
+
+      <div class="card">
+        <h2>Your Tasks <span id="taskCount" style="color:var(--text-muted);font-weight:400"></span></h2>
+        <ul class="task-list" id="taskList"></ul>
+        <div id="emptyTasks" class="empty" style="display:none">No tasks yet. Add some above.</div>
+      </div>
+
+      <div class="card">
+        <button class="btn btn-secondary" onclick="clearComparisons()">Clear All Rankings</button>
+        <button class="btn btn-danger" style="margin-top:10px" onclick="resetAll()">Reset Everything</button>
+      </div>
+    </div>
+
+    <!-- RANK PANEL -->
+    <div id="panel-rank" class="panel">
+      <div class="card">
+        <h2>Head-to-Head</h2>
+        <div id="rankEmpty" class="empty">Add at least 2 tasks first.</div>
+        <div id="rankActive" style="display:none">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+          <div class="progress-text" id="progressText">0 / 0 pairs</div>
+          
+          <div id="vsArea">
+            <p class="vs-label">Which is higher priority right now?</p>
+            <div class="vs-container">
+              <button class="vs-btn" id="btnA" onclick="chooseWinner(0)"></button>
+              <button class="vs-btn" id="btnB" onclick="chooseWinner(1)"></button>
+            </div>
+          </div>
+
+          <div id="rankDone" style="display:none" class="empty">
+            ✅ All pairs compared!<br>Go to the <strong>Focus</strong> tab.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOCUS PANEL -->
+    <div id="panel-focus" class="panel">
+      <div class="card">
+        <h2>Focus Ranking</h2>
+        <div id="focusEmpty" class="empty">No rankings yet. Complete some head-to-heads.</div>
+        <div id="focusList"></div>
+        <div id="focusRec" class="focus-rec" style="display:none">
+          <strong>Recommendation:</strong> Work the top 1–3. Everything else can wait.
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS PANEL -->
+    <div id="panel-progress" class="panel">
+      <div class="card">
+        <h2>Log Progress</h2>
+        <div id="progressEmpty" class="empty">No tasks yet.</div>
+        <div id="progressList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <footer>Data stays on this device · Works offline</footer>
+
+  <script>
+    // ========== STATE ==========
+    const STORAGE_KEY = "priority_h2h_v1";
+
+    let state = {
+      tasks: [],
+      comparisons: {},   // key: "a||b" → winner
+      progress: {},      // task → {status, notes, updated}
+      lastRanked: []
+    };
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = JSON.parse(raw);
+      } catch (e) {}
+      // Ensure structure
+      state.tasks = state.tasks || [];
+      state.comparisons = state.comparisons || {};
+      state.progress = state.progress || {};
+      state.lastRanked = state.lastRanked || [];
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    // ========== TABS ==========
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("panel-" + tab.dataset.tab).classList.add("active");
+        render();
+      });
+    });
+
+    // ========== TASKS ==========
+    function addTasks() {
+      const raw = document.getElementById("bulkInput").value;
+      const lines = raw.split(/\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach(t => {
+        if (!state.tasks.includes(t)) {
+          state.tasks.push(t);
+          state.progress[t] = { status: "todo", notes: "", updated: new Date().toISOString() };
+          added++;
+        }
+      });
+      document.getElementById("bulkInput").value = "";
+      save();
+      render();
+      if (added) toast(`Added ${added} task${added > 1 ? "s" : ""}`);
+      else toast("No new tasks");
+    }
+
+    function deleteTask(task) {
+      state.tasks = state.tasks.filter(t => t !== task);
+      // clean comparisons
+      Object.keys(state.comparisons).forEach(k => {
+        if (k.includes(task)) delete state.comparisons[k];
+      });
+      delete state.progress[task];
+      state.lastRanked = state.lastRanked.filter(t => t !== task);
+      save();
+      render();
+      toast("Removed");
+    }
+
+    function clearComparisons() {
+      if (!confirm("Clear all head-to-head results?")) return;
+      state.comparisons = {};
+      state.lastRanked = [];
+      save();
+      render();
+      toast("Rankings cleared");
+    }
+
+    function resetAll() {
+      if (!confirm("Delete ALL tasks and data? This cannot be undone.")) return;
+      state = { tasks: [], comparisons: {}, progress: {}, lastRanked: [] };
+      save();
+      render();
+      toast("Reset complete");
+    }
+
+    // ========== RANKING ==========
+    function getPairs() {
+      const pairs = [];
+      for (let i = 0; i < state.tasks.length; i++) {
+        for (let j = i + 1; j < state.tasks.length; j++) {
+          pairs.push([state.tasks[i], state.tasks[j]]);
+        }
+      }
+      return pairs;
+    }
+
+    function getRemaining() {
+      return getPairs().filter(([a, b]) => {
+        const k1 = a + "||" + b;
+        const k2 = b + "||" + a;
+        return !(k1 in state.comparisons) && !(k2 in state.comparisons);
+      });
+    }
+
+    function chooseWinner(idx) {
+      const remaining = getRemaining();
+      if (!remaining.length) return;
+      const [a, b] = remaining[0];
+      const winner = idx === 0 ? a : b;
+      state.comparisons[a + "||" + b] = winner;
+      save();
+      render();
+    }
+
+    function computeRanking() {
+      const wins = {};
+      state.tasks.forEach(t => wins[t] = 0);
+      Object.values(state.comparisons).forEach(w => {
+        if (w in wins) wins[w]++;
+      });
+      return Object.entries(wins)
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    }
+
+    // ========== RENDER ==========
+    function render() {
+      // Task list
+      const list = document.getElementById("taskList");
+      const empty = document.getElementById("emptyTasks");
+      document.getElementById("taskCount").textContent = state.tasks.length ? `(${state.tasks.length})` : "";
+      if (!state.tasks.length) {
+        list.innerHTML = "";
+        empty.style.display = "block";
+      } else {
+        empty.style.display = "none";
+        list.innerHTML = state.tasks.map(t => `
+          <li class="task-item">
+            <span>${escapeHtml(t)}</span>
+            <button class="delete-btn" onclick="deleteTask(${JSON.stringify(t)})">🗑️</button>
+          </li>
+        `).join("");
+      }
+
+      // Rank panel
+      const rankEmpty = document.getElementById("rankEmpty");
+      const rankActive = document.getElementById("rankActive");
+      const vsArea = document.getElementById("vsArea");
+      const rankDone = document.getElementById("rankDone");
+
+      if (state.tasks.length < 2) {
+        rankEmpty.style.display = "block";
+        rankActive.style.display = "none";
+      } else {
+        rankEmpty.style.display = "none";
+        rankActive.style.display = "block";
+        const pairs = getPairs();
+        const remaining = getRemaining();
+        const done = pairs.length - remaining.length;
+        const pct = pairs.length ? (done / pairs.length * 100) : 0;
+        document.getElementById("progressFill").style.width = pct + "%";
+        document.getElementById("progressText").textContent = `${done} / ${pairs.length} pairs compared`;
+
+        if (remaining.length) {
+          vsArea.style.display = "block";
+          rankDone.style.display = "none";
+          document.getElementById("btnA").textContent = remaining[0][0];
+          document.getElementById("btnB").textContent = remaining[0][1];
+        } else {
+          vsArea.style.display = "none";
+          rankDone.style.display = "block";
+          // update last ranked
+          state.lastRanked = computeRanking().map(([t]) => t);
+          save();
+        }
+      }
+
+      // Focus panel
+      const focusEmpty = document.getElementById("focusEmpty");
+      const focusList = document.getElementById("focusList");
+      const focusRec = document.getElementById("focusRec");
+      if (!state.tasks.length || !Object.keys(state.comparisons).length) {
+        focusEmpty.style.display = "block";
+        focusList.innerHTML = "";
+        focusRec.style.display = "none";
+      } else {
+        focusEmpty.style.display = "none";
+        focusRec.style.display = "block";
+        const ranked = computeRanking();
+        state.lastRanked = ranked.map(([t]) => t);
+        const medals = ["🥇", "🥈", "🥉"];
+        focusList.innerHTML = ranked.map(([task, wins], i) => `
+          <div class="rank-item">
+            <div class="rank-medal">${medals[i] || (i + 1) + "."}</div>
+            <div class="rank-info">
+              <div class="rank-task">${escapeHtml(task)}</div>
+              <div class="rank-wins">${wins} win${wins !== 1 ? "s" : ""}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Progress panel
+      const progressEmpty = document.getElementById("progressEmpty");
+      const progressList = document.getElementById("progressList");
+      if (!state.tasks.length) {
+        progressEmpty.style.display = "block";
+        progressList.innerHTML = "";
+      } else {
+        progressEmpty.style.display = "none";
+        const order = state.lastRanked.length ? state.lastRanked : state.tasks;
+        progressList.innerHTML = order.map(task => {
+          const p = state.progress[task] || { status: "todo", notes: "" };
+          return `
+            <div class="card" style="margin-bottom:12px;padding:14px">
+              <div style="font-weight:600;margin-bottom:8px">${escapeHtml(task)}</div>
+              <div class="status-select">
+                <div class="status-chip ${p.status === "todo" ? "active-todo" : ""}" onclick="setStatus(${JSON.stringify(task)}, 'todo')">To Do</div>
+                <div class="status-chip ${p.status === "in_progress" ? "active-in_progress" : ""}" onclick="setStatus(${JSON.stringify(task)}, 'in_progress')">Doing</div>
+                <div class="status-chip ${p.status === "done" ? "active-done" : ""}" onclick="setStatus(${JSON.stringify(task)}, 'done')">Done</div>
+              </div>
+              <textarea rows="2" placeholder="Notes / progress..." onchange="setNotes(${JSON.stringify(task)}, this.value)">${escapeHtml(p.notes || "")}</textarea>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function setStatus(task, status) {
+      if (!state.progress[task]) state.progress[task] = { status: "todo", notes: "", updated: "" };
+      state.progress[task].status = status;
+      state.progress[task].updated = new Date().toISOString();
+      save();
+      render();
+    }
+
+    function setNotes(task, notes) {
+      if (!state.progress[task]) state.progress[task] = { status: "todo", notes: "", updated: "" };
+      state.progress[task].notes = notes;
+      state.progress[task].updated = new Date().toISOString();
+      save();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Init
+    load();
+    render();
+  </script>
+</body>
+</html>
