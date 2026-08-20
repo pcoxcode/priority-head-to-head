@@ -15,20 +15,17 @@ A simple, mobile-first web app that helps you prioritize tasks by running head-t
 
 ## Live Demo
 
-Open `index.html` directly in any browser, or host it on GitHub Pages / Vercel / Netlify.
+Once GitHub Pages is enabled, the app will be at:
 
-### GitHub Pages (free)
+**https://pcoxcode.github.io/priority-head-to-head**
 
-1. Push this repo
-2. Go to **Settings → Pages**
-3. Source: Deploy from a branch → `main` → `/ (root)`
-4. Your app will be live at `https://YOUR_USERNAME.github.io/REPO_NAME`
+### Enable GitHub Pages (one-time setup)
 
-### Vercel (one-click)
+1. Go to the repo → **Settings** → **Pages**
+2. Under **Build and deployment** → **Source**, select **GitHub Actions**
+3. The workflow will run automatically on every push to `main`
 
-```bash
-npx vercel
-```
+(You can also trigger it manually from the **Actions** tab.)
 
 ## How to use
 
@@ -42,6 +39,7 @@ npx vercel
 - Pure HTML + CSS + vanilla JavaScript
 - No build step, no backend, no dependencies
 - Mobile-first design
+- Deployed via GitHub Actions
 
 ---
 
